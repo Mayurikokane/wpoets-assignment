@@ -1,0 +1,9 @@
+Options -Indexes
+RewriteEngine On
+
+# Allow direct access to existing files and folders
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Route API calls
+RewriteRule ^api/(.*)$ api/$1 [L]

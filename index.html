@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DelphianLogic in Action</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Open Sans', sans-serif;
+  background: #1b3050;
+  color: #fff;
+  min-height: 100vh;
+}
+
+/* ── HERO HEADER ── */
+.hero-header {
+  background: #1b3050;
+  text-align: center;
+  padding: 52px 20px 44px;
+}
+.hero-header h1 {
+  font-size: 2.2rem;
+  font-weight: 300;
+  letter-spacing: 0.5px;
+  margin-bottom: 14px;
+  color: #fff;
+}
+.hero-header p {
+  font-size: 0.95rem;
+  color: rgba(255,255,255,0.65);
+  max-width: 520px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* ── MAIN 3-COL LAYOUT ── */
+.section-wrapper {
+  display: flex;
+  align-items: stretch;
+  max-width: 1200px;
+  margin: 0 auto 60px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+}
+
+/* ── COL 1: TABS ── */
+.col-tabs {
+  width: 240px;
+  flex-shrink: 0;
+  background: #f6f6f6;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px 0;
+  position: relative;
+  z-index: 2;
+  overflow: visible;
+}
+.col-tabs::after { display: none; }
+
+.tab-item {
+  display: flex;
+  background: #fff !important;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 18px;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s;
+  background: transparent;
+  margin: 10px 14px;
+  border-radius: 4px;
+}
+.tab-item:hover {  background: #fff; }
+
+/* Active tab: white card with shadow only */
+.tab-item.active {
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 2px 18px rgba(0,0,0,0.15);
+}
+
+/* NO arrow on tab-item — arrow is on col-slider instead */
+.tab-item.active::after { display: none; }
+
+.tab-icon {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* .tab-icon svg { width: 54px; height: 54px; } */
+
+.tab-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+/* ── COL 2: SLIDER ── */
+.col-slider {
+  flex: 1;
+  background: #63b4c9;
+  position: relative;
+  /* overflow: hidden; */
+  display: flex;
+  flex-direction: column;
+  min-width: 40%;
+  min-height: 420px;
+}
+
+/* White arrow on col-slider left edge pointing LEFT (into col-1) */
+.col-slider::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: var(--arrow-top, 50%);
+  transform: translateY(-50%);
+  width: 0; height: 0;
+  border-top: 14px solid transparent;
+  border-bottom: 14px solid transparent;
+  border-right: 16px solid #63b4c9;
+  z-index: 10;
+  transition: top 0.25s ease;
+}
+
+.slide-track-wrap {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+.slide-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.5s ease;
+}
+.slide-item {
+  min-width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;      /* center horizontally */
+  text-align: center;       /* center text */
+  padding: 48px 48px;
+  position: relative;
+}
+/* each slide can have its own bg color */
+.slide-item { background: #63b4c9; }
+
+.slide-category-chip {
+  display: inline-block;    /* shrinks to text width */
+  align-self: center;       /* centers within flex column */
+  background: rgba(88,158,176,0.75);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 500;
+  /* letter-spacing: 2px; */
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 2px;
+  margin-bottom: 20px;
+  white-space: nowrap;      /* never wraps — stays text-width */
+}
+.slide-title {
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #fff;
+  margin-bottom: 28px;
+  max-width: 360px;
+  text-align: center;
+}
+.slide-learn-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+}
+.slide-learn-more:hover { opacity: 0.8; }
+.slide-learn-more svg { width: 20px; }
+
+/* Slider dots bottom */
+.slider-dots-bar {
+  padding: 18px 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;  /* center dots too */
+  gap: 12px;
+}
+.s-dot {
+  border: 1px solid white;
+  width: 12px; 
+  height: 12px;
+  border-radius: 50%;
+  /* background: rgba(255,255,255,0.4); */
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.s-dot.active { background: #fff; }
+
+/* ── COL 3: IMAGE ── */
+.col-image {
+  width: 34%;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+  background: #222;
+}
+.col-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: opacity 0.4s ease;
+}
+
+/* ── ADMIN BUTTON ── */
+.admin-bar {
+  text-align: center;
+  padding: 0 0 40px;
+}
+@media (max-width: 991px) { 
+     .btn-admin{
+       margin-top: 20px;
+       
+     }
+         .mob-acc-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 10px 20px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        text-align: left;
+    }
+}
+.btn-admin {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.25);
+  color: #fff;
+  padding: 10px 28px;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: all 0.2s;
+}
+.btn-admin:hover { background: rgba(255,255,255,0.2); }
+
+/* ── LOADING ── */
+#loadingBar {
+  position: absolute;
+  inset: 0;
+  background: rgba(27,48,80,0.5);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 100;
+}
+.spinner {
+  width: 36px; height: 36px;
+  border: 3px solid rgba(255,255,255,0.2);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ══════════════════════════════════════
+   ADMIN MODAL
+══════════════════════════════════════ */
+.admin-backdrop {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  overflow-y: auto;
+  padding: 40px 16px;
+}
+.admin-backdrop.show { display: block; }
+.admin-box {
+  max-width: 860px;
+  margin: 0 auto;
+  background: #1e2b3c;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.admin-head {
+  padding: 20px 28px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.admin-head h2 { font-size: 1.2rem; font-weight: 700; }
+.admin-close {
+  background: none; border: none; color: rgba(255,255,255,0.5);
+  font-size: 1.4rem; cursor: pointer; line-height: 1;
+}
+.admin-close:hover { color: #fff; }
+.admin-body { padding: 28px; }
+
+.admin-nav { display: flex; gap: 8px; margin-bottom: 24px; }
+.anav-btn {
+  padding: 8px 20px; border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: transparent; color: rgba(255,255,255,0.6);
+  font-size: 0.875rem; font-weight: 600; cursor: pointer;
+  transition: all 0.2s;
+}
+.anav-btn.active { background: #63b4c9; border-color: #63b4c9; color: #fff; }
+
+/* Form */
+.f-group { margin-bottom: 16px; }
+.f-label {
+  display: block; font-size: 0.72rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1px;
+  color: rgba(255,255,255,0.5); margin-bottom: 7px;
+}
+.f-input {
+  width: 100%;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 6px;
+  padding: 10px 14px;
+  color: #fff;
+  font-family: inherit; font-size: 0.9rem;
+  outline: none; transition: border-color 0.2s;
+}
+.f-input:focus { border-color: #63b4c9; }
+select.f-input option { background: #1e2b3c; }
+
+.btn-save {
+  background: #63b4c9; color: #fff; border: none;
+  padding: 10px 24px; border-radius: 6px;
+  font-weight: 700; font-size: 0.875rem; cursor: pointer;
+  transition: background 0.2s;
+}
+.btn-save:hover { background: #35a0af; }
+.btn-cancel-edit {
+  background: transparent; color: rgba(255,255,255,0.5);
+  border: 1px solid rgba(255,255,255,0.15);
+  padding: 10px 18px; border-radius: 6px;
+  font-weight: 600; font-size: 0.875rem; cursor: pointer;
+  display: none; margin-left: 8px;
+}
+
+/* Table */
+.a-table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 0.85rem; }
+.a-table th {
+  font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.5px;
+  color: rgba(255,255,255,0.4); padding: 8px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.1); text-align: left;
+}
+.a-table td {
+  padding: 12px 12px; border-bottom: 1px solid rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.85); vertical-align: middle;
+}
+.a-table tr:hover td { background: rgba(255,255,255,0.03); }
+.t-thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; }
+.btn-te {
+  background: rgba(63,181,197,0.15); color: #63b4c9;
+  border: 1px solid rgba(63,181,197,0.3);
+  padding: 5px 12px; border-radius: 4px;
+  font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  margin-right: 5px; transition: all 0.2s;
+}
+.btn-te:hover { background: rgba(63,181,197,0.25); }
+.btn-td {
+  background: rgba(224,92,58,0.12); color: #e05c3a;
+  border: 1px solid rgba(224,92,58,0.25);
+  padding: 5px 12px; border-radius: 4px;
+  font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-td:hover { background: rgba(224,92,58,0.22); }
+
+.alert-ok  { padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; background: rgba(63,181,197,0.15); color: #63b4c9; border: 1px solid rgba(63,181,197,0.25); font-size: 0.875rem; display: none; }
+.alert-err { padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; background: rgba(224,92,58,0.12); color: #e05c3a; border: 1px solid rgba(224,92,58,0.25); font-size: 0.875rem; display: none; }
+
+/* ══════════════════════════════════════
+   MOBILE  (≤ 768px)
+══════════════════════════════════════ */
+@media (max-width: 768px) {
+  .section-wrapper { display: block; box-shadow: none; margin: 0; }
+  .col-tabs   { display: none; }
+  .col-image  { display: none; }
+  .col-slider { display: none; }
+
+  .mobile-section { display: block; }
+
+  .hero-header { padding: 36px 20px 28px; }
+  .hero-header h1 { font-size: 1.6rem; }
+
+  /* Accordion */
+  .mob-acc-item {
+    background: #fff;
+    border-bottom: 1px solid #e0e2e5;
+  }
+  /* .mob-acc-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    background: none; border: none;
+    cursor: pointer;
+    text-align: left;
+  } */
+  .mob-acc-icon { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .mob-acc-icon svg { width: 40px; height: 40px; }
+  .mob-acc-name { flex: 1; font-size: 1rem; font-weight: 600; color: #222; }
+  .mob-acc-toggle {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid #e05c3a;
+    display: flex; align-items: center; justify-content: center;
+    color: #e05c3a; font-size: 1rem; font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* Accordion slide content = full-bleed slider with BG image */
+  .mob-acc-content { display: none; }
+  .mob-acc-content.open { display: block; }
+
+  .mob-slide-wrap {
+    position: relative;
+    overflow: hidden;
+    min-height: 320px;
+  }
+  .mob-slide-track {
+    display: flex;
+    height: 100%;
+    transition: transform 0.45s ease;
+  }
+  .mob-slide {
+    min-width: 100%;
+    min-height: 320px;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .mob-slide::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.55) 100%);
+  }
+  .mob-slide-body {
+    position: relative;
+    padding: 24px 20px 20px;
+  }
+  .mob-slide-chip {
+    display: inline-block;
+    background: rgba(255,255,255,0.25);
+    color: #fff;
+    font-size: 0.6rem; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 2px;
+    margin-bottom: 12px;
+  }
+  .mob-slide-title {
+    font-size: 1.25rem; font-weight: 700;
+    color: #fff; line-height: 1.35;
+    margin-bottom: 14px;
+  }
+  .mob-slide-lm {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: #fff; font-weight: 700; font-size: 0.85rem;
+    text-decoration: none; cursor: pointer;
+  }
+  .mob-dots {
+    display: flex; gap: 10px;
+    padding: 14px 20px;
+    background: rgba(63,181,197,0.9);
+  }
+  .mob-dot {
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.4);
+    cursor: pointer;
+  }
+  .mob-dot.active { background: #fff; }
+}
+
+@media (min-width: 769px) {
+  .mobile-section { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<div class="hero-header">
+  <h1>DelphianLogic in Action</h1>
+  <p>Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo</p>
+</div>
+
+<!-- ══ DESKTOP: 3-COLUMN ══ -->
+<div class="section-wrapper" id="desktopSection">
+  <div id="loadingBar"><div class="spinner"></div></div>
+
+  <!-- COL 1 -->
+  <div class="col-tabs" id="colTabs"></div>
+
+  <!-- COL 2 -->
+  <div class="col-slider">
+    <div class="slide-track-wrap">
+      <div class="slide-track" id="slideTrack"></div>
+    </div>
+    <div class="slider-dots-bar" id="sliderDots"></div>
+  </div>
+
+  <!-- COL 3 -->
+  <div class="col-image">
+    <img id="col3Img" src="" alt="">
+  </div>
+</div>
+
+<!-- ══ MOBILE: ACCORDION ══ -->
+<div class="mobile-section" id="mobileSection"></div>
+
+<!-- ══ ADMIN BUTTON ══ -->
+<div class="admin-bar">
+  <button class="btn-admin" onclick="openAdmin()">⚙ Admin Panel</button>
+</div>
+
+<!-- ══ ADMIN MODAL ══ -->
+<div class="admin-backdrop" id="adminBackdrop">
+  <div class="admin-box">
+    <div class="admin-head">
+      <h2>Admin CRUD Panel</h2>
+      <button class="admin-close" onclick="closeAdmin()">✕</button>
+    </div>
+    <div class="admin-body">
+      <div class="admin-nav">
+        <button class="anav-btn active" onclick="aTab('cat')">Categories</button>
+        <button class="anav-btn" onclick="aTab('slide')">Slides</button>
+      </div>
+
+      <div id="aAlertOk"  class="alert-ok"></div>
+      <div id="aAlertErr" class="alert-err"></div>
+
+      <!-- Categories panel -->
+      <div id="panelCat">
+        <div class="row g-2 mb-2">
+          <div class="col-sm-5">
+            <label class="f-label">Category Name</label>
+            <input id="cName" class="f-input" placeholder="e.g. Learning">
+          </div>
+          <div class="col-sm-4">
+            <label class="f-label">Icon Key</label>
+            <input id="cIcon" class="f-input" placeholder="learning / tech / comm">
+          </div>
+          <div class="col-sm-3">
+            <label class="f-label">Sort Order</label>
+            <input id="cOrder" type="number" class="f-input" value="0">
+          </div>
+        </div>
+        <input type="hidden" id="cEditId">
+        <button class="btn-save" onclick="saveCat()"><span id="cBtnTxt">Add Category</span></button>
+        <button class="btn-cancel-edit" id="cCancelBtn" onclick="resetCatForm()">Cancel</button>
+        <table class="a-table">
+          <thead><tr><th>#</th><th>Name</th><th>Icon</th><th>Order</th><th>Slides</th><th>Actions</th></tr></thead>
+          <tbody id="catTbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Slides panel -->
+      <div id="panelSlide" style="display:none">
+        <div class="row g-2 mb-2">
+          <div class="col-sm-4">
+            <label class="f-label">Category</label>
+            <select id="sCat" class="f-input"></select>
+          </div>
+          <div class="col-sm-8">
+            <label class="f-label">Title</label>
+            <input id="sTitle" class="f-input" placeholder="Slide title">
+          </div>
+          <div class="col-sm-4">
+            <label class="f-label">Chip Label (e.g. DIGITAL LEARNING)</label>
+            <input id="sChip" class="f-input" placeholder="CATEGORY TAG">
+          </div>
+          <div class="col-sm-8">
+            <label class="f-label">Image URL</label>
+            <input id="sImg" class="f-input" placeholder="https://...">
+          </div>
+          <div class="col-sm-3">
+            <label class="f-label">Sort Order</label>
+            <input id="sOrder" type="number" class="f-input" value="0">
+          </div>
+        </div>
+        <input type="hidden" id="sEditId">
+        <button class="btn-save" onclick="saveSlide()"><span id="sBtnTxt">Add Slide</span></button>
+        <button class="btn-cancel-edit" id="sCancelBtn" onclick="resetSlideForm()">Cancel</button>
+        <table class="a-table">
+          <thead><tr><th>Img</th><th>Title</th><th>Chip</th><th>Category</th><th>Actions</th></tr></thead>
+          <tbody id="slideTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script>
+// ────────────────────────────────────────
+// SVG ICONS (matching design line-style)
+// ────────────────────────────────────────
+const ICONS = {
+  // Monitor with people underneath — Learning icon
+  learning: `<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="50px" height="50px" viewBox="0 0 62 62" enable-background="new 0 0 62 62" xml:space="preserve">
+<g>
+	<path fill="#FFFFFF" d="M54.819,39.474c0,2.674-2.168,4.843-4.843,4.843c-2.674,0-4.842-2.169-4.842-4.843
+		c0-2.674,2.168-4.843,4.842-4.843C52.651,34.631,54.819,36.8,54.819,39.474"/>
+	
+		<circle fill="none" stroke="#696969" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" cx="49.977" cy="39.474" r="4.843"/>
+	<path fill="#FFFFFF" d="M39.678,56.158c0-5.688,4.611-10.299,10.299-10.299c5.687,0,10.298,4.611,10.298,10.299H39.678z"/>
+	<path fill="none" stroke="#696969" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="M39.678,56.158
+		c0-5.688,4.611-10.299,10.299-10.299c5.687,0,10.298,4.611,10.298,10.299H39.678z"/>
+	<path fill="#FFFFFF" d="M16.866,39.474c0,2.674-2.168,4.843-4.843,4.843c-2.674,0-4.842-2.169-4.842-4.843
+		c0-2.674,2.168-4.843,4.842-4.843C14.698,34.631,16.866,36.8,16.866,39.474"/>
+	
+		<circle fill="none" stroke="#696969" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" cx="12.024" cy="39.474" r="4.843"/>
+	<path fill="#FFFFFF" d="M1.725,56.158c0-5.688,4.611-10.299,10.299-10.299c5.687,0,10.298,4.611,10.298,10.299H1.725z"/>
+	<path fill="none" stroke="#696969" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="M1.725,56.158
+		c0-5.688,4.611-10.299,10.299-10.299c5.687,0,10.298,4.611,10.298,10.299H1.725z"/>
+	<path fill="#FFFFFF" d="M35.843,44.317c0,2.674-2.168,4.843-4.843,4.843c-2.674,0-4.842-2.169-4.842-4.843
+		c0-2.674,2.168-4.843,4.842-4.843C33.675,39.474,35.843,41.643,35.843,44.317"/>
+	
+		<circle fill="none" stroke="#696969" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" cx="31" cy="44.317" r="4.843"/>
+	<path fill="#FFFFFF" d="M20.702,61c0-5.688,4.611-10.299,10.299-10.299c5.687,0,10.298,4.611,10.298,10.299H20.702z"/>
+	<path fill="none" stroke="#696969" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="M20.702,61
+		c0-5.688,4.611-10.299,10.299-10.299c5.687,0,10.298,4.611,10.298,10.299H20.702z"/>
+	<path fill="none" stroke="#11324D" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="M49.449,26.831
+		H12.551c-1.105,0-2-0.895-2-2V3c0-1.104,0.895-2,2-2h36.898c1.105,0,2,0.896,2,2v21.831C51.449,25.936,50.554,26.831,49.449,26.831
+		z"/>
+	
+		<rect x="13.78" y="4.253" fill="none" stroke="#696969" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" width="34.441" height="19.327"/>
+	
+		<line fill="none" stroke="#11324D" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" x1="34.523" y1="26.831" x2="34.523" y2="33.266"/>
+	
+		<line fill="none" stroke="#11324D" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" x1="27.478" y1="26.831" x2="27.478" y2="33.266"/>
+	
+		<line fill="none" stroke="#11324D" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" x1="22.198" y1="33.266" x2="39.803" y2="33.266"/>
+	<path fill="#FFFFFF" d="M26.795,11.264c0,1.974-1.6,3.575-3.575,3.575c-1.974,0-3.574-1.601-3.574-3.575
+		c0-1.974,1.6-3.575,3.574-3.575C25.195,7.689,26.795,9.29,26.795,11.264"/>
+	
+		<circle fill="none" stroke="#BA351E" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" cx="23.22" cy="11.264" r="3.575"/>
+	<path fill="none" stroke="#BA351E" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="M37.465,11.617
+		c-1.052-0.863-1.915,0.317-1.915,0.317c-3.168,4.688-11.083,4.145-11.083,4.145l-0.185-0.015c-0.396-0.076-0.611-0.087-1.062-0.087
+		c-4.199,0-7.602,3.403-7.602,7.602h13.715c0-0.331-0.057-0.95-0.057-0.95s-0.299-3.202,0.615-4.361
+		c2.474-0.308,5.758-1.242,7.574-3.929C37.465,14.339,38.72,12.647,37.465,11.617z"/>
+	
+		<line fill="none" stroke="#BA351E" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" x1="37.465" y1="11.617" x2="44.23" y2="7.689"/>
+</g>
+</svg>`,
+
+  // Cloud + servers/devices — Technology icon
+  tech: `<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="50px" height="50px" viewBox="0 0 62 62" enable-background="new 0 0 62 62" xml:space="preserve">
+<g>
+	
+		<path fill="none" stroke="#BA351E" stroke-width="0.8592" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="
+		M44.458,11.629c0.001-0.038,0.011-0.072,0.011-0.11c0-4.663-3.78-8.443-8.444-8.443c-4.663,0-8.443,3.781-8.443,8.443
+		c0,0.109,0.027,0.21,0.032,0.317c-0.655-0.327-1.383-0.528-2.165-0.528c-2.694,0-4.878,2.183-4.878,4.878
+		c0,0.18,0.007,0.519-0.069,0.489c-0.309-0.122-1.165-0.489-1.733-0.489c-1.699,0-3.076,1.376-3.076,3.076
+		c0,1.699,1.377,3.076,3.076,3.076h24.599c2.987,0,5.41-2.422,5.41-5.41C48.778,14.314,46.923,12.134,44.458,11.629z"/>
+	
+		<line fill="none" stroke="#BA351E" stroke-width="0.8592" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" x1="32.235" y1="22.338" x2="32.235" y2="37.069"/>
+	
+		<path fill="none" stroke="#BA351E" stroke-width="0.8592" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="
+		M26.597,22.338v7.201c0,1.317-1.068,2.386-2.386,2.386H10.125c-1.317,0-2.385,1.068-2.385,2.385v7.442"/>
+	
+		<path fill="none" stroke="#BA351E" stroke-width="0.8592" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="
+		M37.802,22.338v7.201c0,1.317,1.068,2.386,2.386,2.386h14.086c1.317,0,2.385,1.068,2.385,2.385v9.061"/>
+	
+		<path fill="none" stroke="#11324D" stroke-width="0.8592" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="
+		M44.368,54.565H20.103c-0.949,0-1.718-0.769-1.718-1.718V38.788c0-0.949,0.769-1.718,1.718-1.718h24.265
+		c0.949,0,1.718,0.77,1.718,1.718v14.059C46.086,53.796,45.317,54.565,44.368,54.565z"/>
+	
+		<rect x="20.572" y="39.272" fill="none" stroke="#696969" stroke-width="0.8592" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" width="23.327" height="13.091"/>
+	
+		<line fill="none" stroke="#11324D" stroke-width="0.8592" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" x1="34.621" y1="54.565" x2="34.621" y2="58.924"/>
+	
+		<line fill="none" stroke="#11324D" stroke-width="0.8592" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" x1="29.849" y1="54.565" x2="29.849" y2="58.924"/>
+	
+		<line fill="none" stroke="#11324D" stroke-width="0.8592" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" x1="26.273" y1="58.924" x2="38.197" y2="58.924"/>
+	
+		<line fill="none" stroke="#696969" stroke-width="0.8592" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" x1="52.319" y1="45.406" x2="61" y2="45.406"/>
+	
+		<line fill="none" stroke="#696969" stroke-width="0.8592" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" x1="52.319" y1="56.195" x2="61" y2="56.195"/>
+	
+		<path fill="none" stroke="#11324D" stroke-width="0.8592" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="
+		M60.141,58.924h-6.962c-0.474,0-0.859-0.385-0.859-0.859V44.23c0-0.474,0.385-0.859,0.859-0.859h6.962
+		c0.474,0,0.859,0.385,0.859,0.859v13.834C61,58.539,60.615,58.924,60.141,58.924z"/>
+	
+		<path fill="none" stroke="#11324D" stroke-width="0.8592" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="
+		M13.62,58.924H1.859C1.385,58.924,1,58.539,1,58.065V42.612c0-0.474,0.385-0.859,0.859-0.859H13.62
+		c0.474,0,0.859,0.385,0.859,0.859v15.453C14.479,58.539,14.094,58.924,13.62,58.924z"/>
+	
+		<rect x="2.642" y="43.371" fill="none" stroke="#696969" stroke-width="0.8592" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" width="10.195" height="12.989"/>
+</g>
+</svg>`,
+
+  // Envelope with megaphone — Communication icon
+  comm: `<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="50px" height="50px" viewBox="0 0 62 62" enable-background="new 0 0 62 62" xml:space="preserve">
+<g>
+	<polyline fill="none" stroke="#696969" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" points="
+		52.83,33.465 52.83,1 9.169,1 9.169,33.465 	"/>
+	<path fill="none" stroke="#11324D" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="M52.83,21.994
+		l4.558,5.734v28.683c0,2.524-2.066,4.589-4.589,4.589H9.201c-2.525,0-4.589-2.065-4.589-4.589V27.729l4.589-5.735"/>
+	
+		<line fill="none" stroke="#11324D" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" x1="43.62" y1="44.938" x2="57.388" y2="27.728"/>
+	
+		<line fill="none" stroke="#11324D" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" x1="4.613" y1="27.729" x2="18.38" y2="44.938"/>
+	<path fill="none" stroke="#11324D" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="M57.201,57.691
+		L34.244,37.098c-1.785-1.785-4.706-1.785-6.49,0L4.798,57.691"/>
+	
+		<ellipse fill="none" stroke="#BA351E" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" cx="34.957" cy="18.723" rx="2.473" ry="8.407"/>
+	
+		<line fill="none" stroke="#BA351E" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" x1="34.957" y1="10.317" x2="17.685" y2="15.262"/>
+	
+		<line fill="none" stroke="#BA351E" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" x1="34.957" y1="27.13" x2="17.685" y2="22.185"/>
+	<path fill="none" stroke="#BA351E" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="M17.685,22.185
+		c-0.547,0-0.989-1.55-0.989-3.462c0-1.911,0.442-3.461,0.989-3.461"/>
+	<path fill="none" stroke="#BA351E" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="M32.584,16.314
+		c1.097,0.253,1.914,1.236,1.914,2.409c0,1.172-0.816,2.154-1.91,2.409"/>
+	<path fill="none" stroke="#BA351E" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="M16.632,21.132
+		c-1.097-0.253-1.914-1.235-1.914-2.409c0-1.173,0.816-2.154,1.91-2.408"/>
+	<path fill="none" stroke="#BA351E" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="M28.07,25.387v2.967
+		c0,0.544-0.428,0.867-0.951,0.717l-5.021-1.434c-0.523-0.15-0.951-0.717-0.951-1.261v-2.967"/>
+	
+		<line fill="none" stroke="#BA351E" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" x1="39.997" y1="12.789" x2="44.308" y2="11.269"/>
+	
+		<line fill="none" stroke="#BA351E" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" x1="39.997" y1="24.68" x2="44.308" y2="26.2"/>
+	
+		<line fill="none" stroke="#BA351E" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" x1="40.169" y1="18.724" x2="45.78" y2="18.724"/>
+</g>
+</svg>`
+   
+};
+
+function getIcon(key) {
+  return ICONS[key] || ICONS['learning'];
+}
+
+// ────────────────────────────────────────
+// DATA
+// ────────────────────────────────────────
+let data = [];
+let activeTab = 0;
+let curSlide = 0;
+
+$(document).ready(function() {
+  data = buildSampleData();
+  renderAll();
+  $('#loadingBar').hide();
+  // Set initial arrow position after render
+  setTimeout(() => switchTab(0), 50);
+});
+
+function buildSampleData() {
+  return [
+    {
+      id: 1, name: 'Learning', icon: 'learning', sort_order: 1,
+      slides: [
+        { id: 1, chip: 'DIGITAL LEARNING INFRASTRUCTURE', title: 'Usability enhancement and Training for Transaction Portal for Customers', image_url: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&q=80' },
+        { id: 2, chip: 'E-LEARNING SOLUTIONS', title: 'Interactive Content Management System for Global Learners', image_url: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600&q=80' },
+        { id: 3, chip: 'TRAINING PLATFORM', title: 'Enterprise Skill Development and Certification Tracking System', image_url: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=600&q=80' },
+      ]
+    },
+    {
+      id: 2, name: 'Technology', icon: 'tech', sort_order: 2,
+      slides: [
+        { id: 4, chip: 'CLOUD INFRASTRUCTURE', title: 'Scalable Microservices Architecture for Enterprise Applications', image_url: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&q=80' },
+        { id: 5, chip: 'DATA ENGINEERING', title: 'Real-Time Analytics Dashboard with Predictive Intelligence', image_url: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=600&q=80' },
+      ]
+    },
+    {
+      id: 3, name: 'Communication', icon: 'comm', sort_order: 3,
+      slides: [
+        { id: 6, chip: 'UNIFIED COMMUNICATIONS', title: 'Integrated Omnichannel Platform for Customer Engagement', image_url: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=600&q=80' },
+        { id: 7, chip: 'MESSAGING SOLUTIONS', title: 'Secure Enterprise Messaging with End-to-End Encryption', image_url: 'https://images.unsplash.com/photo-1577563908411-5077b6dc7624?w=600&q=80' },
+      ]
+    }
+  ];
+}
+
+// ────────────────────────────────────────
+// RENDER
+// ────────────────────────────────────────
+function renderAll() {
+  renderTabs();
+  renderMobile();
+  switchTab(0);
+}
+
+function renderTabs() {
+  let h = '';
+  data.forEach((cat, i) => {
+    h += `<div class="tab-item ${i===0?'active':''}" onclick="switchTab(${i})">
+      <div class="tab-icon">${getIcon(cat.icon)}</div>
+      <div class="tab-name">${esc(cat.name)}</div>
+    </div>`;
+  });
+  $('#colTabs').html(h);
+}
+
+function switchTab(idx) {
+  activeTab = idx;
+  curSlide  = 0;
+  $('.tab-item').removeClass('active').eq(idx).addClass('active');
+
+  // Move white arrow on col-slider to align with active tab
+  const $active = $('.tab-item').eq(idx);
+  const $slider = $('.col-slider');
+  const tabTop    = $active.offset().top;
+  const tabMid    = tabTop + $active.outerHeight() / 2;
+  const sliderTop = $slider.offset().top;
+  const arrowTop  = tabMid - sliderTop;
+  $slider[0].style.setProperty('--arrow-top', arrowTop + 'px');
+
+  const cat = data[idx];
+  if (!cat || !cat.slides.length) return;
+  renderSlider(cat);
+  syncCol3(cat.slides[0]);
+}
+
+function renderSlider(cat) {
+  let slides = '', dots = '';
+  cat.slides.forEach((s, i) => {
+    slides += `<div class="slide-item" style="background:${sliderBg(i)}">
+      <div class="slide-category-chip">${esc(s.chip || cat.name.toUpperCase())}</div>
+      <div class="slide-title">${esc(s.title)}</div>
+      <a class="slide-learn-more">Learn More
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </a>
+    </div>`;
+    dots += `<div class="s-dot ${i===0?'active':''}" onclick="goSlide(${i})"></div>`;
+  });
+  $('#slideTrack').html(slides);
+  $('#sliderDots').html(dots);
+  goSlide(0, false);
+}
+
+const SLIDER_COLORS = ['#63b4c9','#63b4c9','#63b4c9'];
+function sliderBg(i) { return SLIDER_COLORS[i % SLIDER_COLORS.length]; }
+
+function goSlide(idx, anim = true) {
+  const slides = data[activeTab]?.slides || [];
+  if (idx < 0) idx = slides.length - 1;
+  if (idx >= slides.length) idx = 0;
+  curSlide = idx;
+  $('#slideTrack').css('transition', anim ? 'transform 0.45s ease' : 'none');
+  $('#slideTrack').css('transform', `translateX(-${idx*100}%)`);
+  $('#sliderDots .s-dot').removeClass('active').eq(idx).addClass('active');
+  syncCol3(slides[idx]);
+}
+
+function syncCol3(slide) {
+  if (!slide) return;
+  const img = $('#col3Img');
+  img.css('opacity', 0);
+  img[0].src = slide.image_url;
+  img.on('load', function() { $(this).css({opacity:1, transition:'opacity 0.4s'}); });
+  img.css({opacity:1, transition:'opacity 0.4s'});
+}
+
+// ────────────────────────────────────────
+// MOBILE ACCORDION
+// ────────────────────────────────────────
+function renderMobile() {
+  let h = '';
+  data.forEach((cat, ci) => {
+    const isFirst = ci === 0;
+    let slides = '', dots = '';
+    cat.slides.forEach((s, si) => {
+      slides += `<div class="mob-slide" style="background-image:url('${s.image_url}')">
+        <div class="mob-slide-body">
+          <div class="mob-slide-chip">${esc(s.chip || cat.name.toUpperCase())}</div>
+          <div class="mob-slide-title">${esc(s.title)}</div>
+          <a class="mob-slide-lm">Learn More →</a>
+        </div>
+      </div>`;
+      dots += `<div class="mob-dot ${si===0?'active':''}" onclick="mobGoSlide(${ci},${si})"></div>`;
+    });
+
+    h += `<div class="mob-acc-item">
+      <button class="mob-acc-btn" onclick="toggleAcc(${ci})">
+        <div class="mob-acc-icon">${getIcon(cat.icon)}</div>
+        <div class="mob-acc-name">${esc(cat.name)}</div>
+        <div class="mob-acc-toggle" id="accToggle${ci}">${isFirst ? '−' : '+'}</div>
+      </button>
+      <div class="mob-acc-content ${isFirst?'open':''}" id="accContent${ci}">
+        <div class="mob-slide-wrap">
+          <div class="mob-slide-track" id="mobTrack${ci}">${slides}</div>
+        </div>
+        <div class="mob-dots" id="mobDots${ci}">${dots}</div>
+      </div>
+    </div>`;
+  });
+  $('#mobileSection').html(h);
+}
+
+const mobSlideIdx = {};
+function toggleAcc(ci) {
+  const content = $(`#accContent${ci}`);
+  const toggle  = $(`#accToggle${ci}`);
+  const isOpen  = content.hasClass('open');
+  content.toggleClass('open', !isOpen);
+  toggle.text(isOpen ? '+' : '−');
+}
+
+function mobGoSlide(ci, si) {
+  mobSlideIdx[ci] = si;
+  $(`#mobTrack${ci}`).css('transform', `translateX(-${si*100}%)`);
+  $(`#mobDots${ci} .mob-dot`).removeClass('active').eq(si).addClass('active');
+}
+
+// Keyboard nav
+$(document).keydown(function(e) {
+  if ($('#adminBackdrop').hasClass('show')) return;
+  if (e.key === 'ArrowRight') goSlide(curSlide + 1);
+  if (e.key === 'ArrowLeft')  goSlide(curSlide - 1);
+});
+
+// ────────────────────────────────────────
+// ADMIN
+// ────────────────────────────────────────
+function openAdmin() {
+  $('#adminBackdrop').addClass('show');
+  refreshCatTable(); refreshSlideTable(); fillCatSelect();
+}
+function closeAdmin() { $('#adminBackdrop').removeClass('show'); }
+$('#adminBackdrop').click(function(e) { if ($(e.target).is(this)) closeAdmin(); });
+
+function aTab(t) {
+  $('.anav-btn').removeClass('active');
+  $(`.anav-btn[onclick*="${t}"]`).addClass('active');
+  $('#panelCat, #panelSlide').hide();
+  t === 'cat' ? $('#panelCat').show() : $('#panelSlide').show();
+}
+
+function showMsg(msg, ok = true) {
+  const el = ok ? $('#aAlertOk') : $('#aAlertErr');
+  const ot = ok ? $('#aAlertErr') : $('#aAlertOk');
+  ot.hide(); el.text(msg).show();
+  setTimeout(() => el.fadeOut(), 3000);
+}
+
+/* --- Category CRUD --- */
+function saveCat() {
+  const id    = $('#cEditId').val();
+  const name  = $('#cName').val().trim();
+  const icon  = $('#cIcon').val().trim();
+  const order = parseInt($('#cOrder').val()) || 0;
+  if (!name) { showMsg('Name is required', false); return; }
+
+  if (id) {
+    const cat = data.find(c => c.id == id);
+    if (cat) { cat.name = name; cat.icon = icon; cat.sort_order = order; }
+    showMsg('Category updated!');
+  } else {
+    const newId = Math.max(0, ...data.map(c => c.id)) + 1;
+    data.push({ id: newId, name, icon, sort_order: order, slides: [] });
+    showMsg('Category added!');
+  }
+  resetCatForm(); renderAll(); refreshCatTable(); fillCatSelect();
+}
+
+function editCat(id) {
+  const cat = data.find(c => c.id === id);
+  if (!cat) return;
+  $('#cName').val(cat.name); $('#cIcon').val(cat.icon); $('#cOrder').val(cat.sort_order);
+  $('#cEditId').val(id); $('#cBtnTxt').text('Update'); $('#cCancelBtn').show();
+  aTab('cat');
+}
+
+function deleteCat(id) {
+  if (!confirm('Delete category and all its slides?')) return;
+  data = data.filter(c => c.id !== id);
+  if (activeTab >= data.length) activeTab = 0;
+  renderAll(); refreshCatTable(); refreshSlideTable(); fillCatSelect();
+  showMsg('Deleted!');
+}
+
+function resetCatForm() {
+  $('#cName, #cIcon').val(''); $('#cOrder').val(0);
+  $('#cEditId').val(''); $('#cBtnTxt').text('Add Category'); $('#cCancelBtn').hide();
+}
+
+function refreshCatTable() {
+  let h = '';
+  data.forEach(cat => {
+    h += `<tr>
+      <td style="color:rgba(255,255,255,0.4)">${cat.id}</td>
+      <td>${esc(cat.name)}</td>
+      <td><code style="color:#63b4c9">${cat.icon||'—'}</code></td>
+      <td>${cat.sort_order}</td>
+      <td style="color:#63b4c9">${cat.slides.length}</td>
+      <td>
+        <button class="btn-te" onclick="editCat(${cat.id})">Edit</button>
+        <button class="btn-td" onclick="deleteCat(${cat.id})">Del</button>
+      </td>
+    </tr>`;
+  });
+  $('#catTbody').html(h || '<tr><td colspan="6" style="text-align:center;opacity:.4;padding:16px">No categories</td></tr>');
+}
+
+/* --- Slide CRUD --- */
+function fillCatSelect() {
+  let opts = '';
+  data.forEach(c => { opts += `<option value="${c.id}">${esc(c.name)}</option>`; });
+  $('#sCat').html(opts);
+}
+
+function saveSlide() {
+  const id    = $('#sEditId').val();
+  const catId = parseInt($('#sCat').val());
+  const title = $('#sTitle').val().trim();
+  const chip  = $('#sChip').val().trim();
+  const img   = $('#sImg').val().trim();
+  const order = parseInt($('#sOrder').val()) || 0;
+  if (!title || !img) { showMsg('Title + Image URL required', false); return; }
+
+  const cat = data.find(c => c.id === catId);
+  if (!cat) { showMsg('Category not found', false); return; }
+
+  if (id) {
+    data.forEach(c => { c.slides = c.slides.filter(s => s.id != id); });
+    cat.slides.push({ id: parseInt(id), category_id: catId, chip, title, image_url: img, sort_order: order });
+    showMsg('Slide updated!');
+  } else {
+    const newId = Math.max(0, ...data.flatMap(c => c.slides.map(s => s.id))) + 1;
+    cat.slides.push({ id: newId, category_id: catId, chip, title, image_url: img, sort_order: order });
+    showMsg('Slide added!');
+  }
+  resetSlideForm(); renderAll(); refreshSlideTable();
+}
+
+function editSlide(id) {
+  let slide = null, catId = null;
+  data.forEach(cat => { const s = cat.slides.find(s => s.id === id); if (s) { slide = s; catId = cat.id; } });
+  if (!slide) return;
+  fillCatSelect();
+  $('#sCat').val(catId); $('#sTitle').val(slide.title); $('#sChip').val(slide.chip||'');
+  $('#sImg').val(slide.image_url); $('#sOrder').val(slide.sort_order||0);
+  $('#sEditId').val(id); $('#sBtnTxt').text('Update'); $('#sCancelBtn').show();
+  aTab('slide');
+}
+
+function deleteSlide(id) {
+  if (!confirm('Delete this slide?')) return;
+  data.forEach(c => { c.slides = c.slides.filter(s => s.id !== id); });
+  renderAll(); refreshSlideTable();
+  showMsg('Deleted!');
+}
+
+function resetSlideForm() {
+  $('#sTitle, #sChip, #sImg').val(''); $('#sOrder').val(0);
+  $('#sEditId').val(''); $('#sBtnTxt').text('Add Slide'); $('#sCancelBtn').hide();
+}
+
+function refreshSlideTable() {
+  let h = '';
+  data.forEach(cat => {
+    cat.slides.forEach(s => {
+      h += `<tr>
+        <td><img src="${esc(s.image_url)}" class="t-thumb" onerror="this.src='https://placehold.co/44x44/1e2b3c/63b4c9?text=?'"></td>
+        <td style="max-width:180px"><div style="font-weight:600">${esc(s.title)}</div></td>
+        <td><span style="font-size:.75rem;opacity:.7">${esc(s.chip||'')}</span></td>
+        <td style="color:#63b4c9">${esc(cat.name)}</td>
+        <td>
+          <button class="btn-te" onclick="editSlide(${s.id})">Edit</button>
+          <button class="btn-td" onclick="deleteSlide(${s.id})">Del</button>
+        </td>
+      </tr>`;
+    });
+  });
+  $('#slideTbody').html(h || '<tr><td colspan="5" style="text-align:center;opacity:.4;padding:16px">No slides</td></tr>');
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
